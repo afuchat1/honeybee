@@ -45,6 +45,43 @@ export type Database = {
         }
         Relationships: []
       }
+      afucloud_migration_items: {
+        Row: {
+          afucloud_id: string | null
+          created_at: string
+          destination_url: string | null
+          error: string | null
+          migrated_at: string | null
+          source_path: string
+          source_url: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          afucloud_id?: string | null
+          created_at?: string
+          destination_url?: string | null
+          error?: string | null
+          migrated_at?: string | null
+          source_path: string
+          source_url: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          afucloud_id?: string | null
+          created_at?: string
+          destination_url?: string | null
+          error?: string | null
+          migrated_at?: string | null
+          source_path?: string
+          source_url?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       contact_messages: {
         Row: {
           created_at: string
