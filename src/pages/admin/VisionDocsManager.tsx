@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logActivity } from "@/lib/logActivity";
+import { uploadWebsiteFile } from "@/lib/uploadFile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -40,18 +41,17 @@ const VisionDocsManager = () => {
     setUploading(true);
 
     const path = `vision-docs/${Date.now()}-${file.name}`;
-    const { error: uploadError } = await supabase.storage.from("uploads").upload(path, file);
+    const { publicUrl, error: uploadError } = await uploadWebsiteFile(path, file);
     if (uploadError) {
       toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
       setUploading(false);
       return;
     }
 
-    const { data: urlData } = supabase.storage.from("uploads").getPublicUrl(path);
     const { error } = await supabase.from("vision_documents").insert({
       title: title.trim(),
       description: description.trim(),
-      document_url: urlData.publicUrl,
+      document_url: publicUrl,
       file_name: file.name,
     });
 

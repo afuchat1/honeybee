@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logActivity } from "@/lib/logActivity";
+import { uploadWebsiteFile } from "@/lib/uploadFile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -77,14 +78,13 @@ const ImpactManager = () => {
     setUploading(true);
     const ext = file.name.split(".").pop();
     const path = `impact/${field}-${Date.now()}.${ext}`;
-    const { error: uploadError } = await supabase.storage.from("uploads").upload(path, file);
+    const { publicUrl, error: uploadError } = await uploadWebsiteFile(path, file);
     if (uploadError) {
       toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
       setUploading(false);
       return;
     }
-    const { data: urlData } = supabase.storage.from("uploads").getPublicUrl(path);
-    const patch = field === "image_url" ? { image_url: urlData.publicUrl } : { profile_image_url: urlData.publicUrl };
+    const patch = field === "image_url" ? { image_url: publicUrl } : { profile_image_url: publicUrl };
     await supabase.from("impact_stories").update(patch).eq("id", storyId);
     toast({ title: "Image uploaded" });
     setUploading(false);
@@ -97,16 +97,15 @@ const ImpactManager = () => {
     setGalleryUploading(true);
     const ext = file.name.split(".").pop();
     const path = `story-gallery/${Date.now()}.${ext}`;
-    const { error: uploadError } = await supabase.storage.from("uploads").upload(path, file);
+    const { publicUrl, error: uploadError } = await uploadWebsiteFile(path, file);
     if (uploadError) {
       toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
       setGalleryUploading(false);
       return;
     }
-    const { data: urlData } = supabase.storage.from("uploads").getPublicUrl(path);
     await supabase.from("story_gallery").insert({
       story_id: selectedStory.id,
-      image_url: urlData.publicUrl,
+      image_url: publicUrl,
       caption: galleryCaption,
     });
     toast({ title: "Gallery image added" });

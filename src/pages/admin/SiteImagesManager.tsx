@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logActivity } from "@/lib/logActivity";
+import { uploadWebsiteFile } from "@/lib/uploadFile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,20 +47,19 @@ const SiteImagesManager = () => {
 
     const ext = file.name.split(".").pop();
     const path = `site-images/${slot.key}-${Date.now()}.${ext}`;
-    const { error: uploadError } = await supabase.storage.from("uploads").upload(path, file);
+    const { publicUrl, error: uploadError } = await uploadWebsiteFile(path, file);
     if (uploadError) {
       toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
       setUploading(null);
       return;
     }
 
-    const { data: urlData } = supabase.storage.from("uploads").getPublicUrl(path);
     const existing = getImage(slot.key);
 
     if (existing) {
-      await supabase.from("site_images").update({ image_url: urlData.publicUrl }).eq("id", existing.id);
+      await supabase.from("site_images").update({ image_url: publicUrl }).eq("id", existing.id);
     } else {
-      await supabase.from("site_images").insert({ image_key: slot.key, image_url: urlData.publicUrl, label: slot.label });
+      await supabase.from("site_images").insert({ image_key: slot.key, image_url: publicUrl, label: slot.label });
     }
 
     await logActivity("updated", "site_image", undefined, { key: slot.key });

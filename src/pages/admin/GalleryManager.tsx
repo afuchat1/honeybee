@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logActivity } from "@/lib/logActivity";
+import { uploadWebsiteFile } from "@/lib/uploadFile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,17 +38,16 @@ const GalleryManager = () => {
     const ext = file.name.split(".").pop();
     const path = `gallery/${Date.now()}.${ext}`;
 
-    const { error: uploadError } = await supabase.storage.from("uploads").upload(path, file);
+    const { publicUrl, error: uploadError } = await uploadWebsiteFile(path, file);
     if (uploadError) {
       toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
       setUploading(false);
       return;
     }
 
-    const { data: urlData } = supabase.storage.from("uploads").getPublicUrl(path);
 
     const { error } = await supabase.from("gallery").insert({
-      image_url: urlData.publicUrl,
+      image_url: publicUrl,
       caption,
       category,
     });

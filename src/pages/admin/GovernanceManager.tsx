@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logActivity } from "@/lib/logActivity";
+import { uploadWebsiteFile } from "@/lib/uploadFile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -68,10 +69,9 @@ const GovernanceManager = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     const path = `governance/${Date.now()}-${file.name}`;
-    const { error: uploadError } = await supabase.storage.from("uploads").upload(path, file);
+    const { publicUrl, error: uploadError } = await uploadWebsiteFile(path, file);
     if (uploadError) { toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" }); return; }
-    const { data: urlData } = supabase.storage.from("uploads").getPublicUrl(path);
-    await supabase.from("governance_docs").update({ document_url: urlData.publicUrl }).eq("id", docId);
+    await supabase.from("governance_docs").update({ document_url: publicUrl }).eq("id", docId);
     toast({ title: "File uploaded" });
     fetchData();
   };

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logActivity } from "@/lib/logActivity";
+import { uploadWebsiteFile } from "@/lib/uploadFile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -74,14 +75,13 @@ const ProgramsManager = () => {
     setUploading(true);
     const ext = file.name.split(".").pop();
     const path = `programs/${Date.now()}.${ext}`;
-    const { error: uploadError } = await supabase.storage.from("uploads").upload(path, file);
+    const { publicUrl, error: uploadError } = await uploadWebsiteFile(path, file);
     if (uploadError) {
       toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
       setUploading(false);
       return;
     }
-    const { data: urlData } = supabase.storage.from("uploads").getPublicUrl(path);
-    await supabase.from("programs").update({ image_url: urlData.publicUrl }).eq("id", programId);
+    await supabase.from("programs").update({ image_url: publicUrl }).eq("id", programId);
     toast({ title: "Image uploaded" });
     setUploading(false);
     fetchData();
@@ -149,21 +149,20 @@ const ProgramsManager = () => {
     setUploading(true);
     const ext = file.name.split(".").pop();
     const path = `program-gallery/${Date.now()}.${ext}`;
-    const { error: uploadError } = await supabase.storage.from("uploads").upload(path, file);
+    const { publicUrl, error: uploadError } = await uploadWebsiteFile(path, file);
     if (uploadError) {
       toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
       setUploading(false);
       return;
     }
-    const { data: urlData } = supabase.storage.from("uploads").getPublicUrl(path);
 
     if (editingGallery) {
-      await supabase.from("program_gallery").update({ image_url: urlData.publicUrl }).eq("id", editingGallery.id);
+      await supabase.from("program_gallery").update({ image_url: publicUrl }).eq("id", editingGallery.id);
       toast({ title: "Image updated" });
     } else {
       await supabase.from("program_gallery").insert({
         program_id: galleryProgram.id,
-        image_url: urlData.publicUrl,
+        image_url: publicUrl,
         caption: galleryForm.caption,
         content: galleryForm.content,
         sort_order: galleryForm.sort_order,

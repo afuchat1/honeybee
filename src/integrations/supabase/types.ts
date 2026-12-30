@@ -525,6 +525,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      complete_afucloud_migration: {
+        Args: {
+          p_afucloud_id: string
+          p_destination_url: string
+          p_source_path: string
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
