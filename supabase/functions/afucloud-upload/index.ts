@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
-import { confirmUpload, prepareUpload, safePath } from "../_shared/afucloud.ts";
+import { AfucloudUploadLimitError, confirmUpload, prepareUpload, safePath } from "../_shared/afucloud.ts";
 const metadata = z.object({
   path: z.string().max(1024).refine(safePath, "Invalid file path"),
   contentType: z.string().min(1).max(150), size: z.number().int().nonnegative().max(5 * 1024 ** 3),
@@ -28,6 +28,7 @@ Deno.serve(async (request) => {
     if (body.action === "prepare") return reply(await prepareUpload(body.path, body.contentType, body.size));
     return reply(await confirmUpload(body.path, body.contentType, body.size, body.key, body.imageId, body.etag));
   } catch (error) {
+    if (error instanceof AfucloudUploadLimitError) return reply({ error: error.message }, 413);
     console.error("Afucloud upload failed:", error instanceof Error ? error.message : "Unknown error");
     return reply({ error: "Afucloud upload failed. Please try again." }, 502);
   }

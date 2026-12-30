@@ -6,7 +6,10 @@ export async function uploadWebsiteFile(path: string, file: File): Promise<{ pub
     const contentType = file.type || "application/octet-stream";
     const metadata = { path, contentType, size: file.size };
     const { data: prepared, error: prepareError } = await supabase.functions.invoke("afucloud-upload", { body: { action: "prepare", ...metadata } });
-    if (prepareError || prepared?.error) throw new Error(prepared?.error || prepareError?.message || "Unable to prepare Afucloud upload");
+    if (prepareError || prepared?.error) {
+      const details = await prepareError?.context?.json?.().catch(() => null);
+      throw new Error(prepared?.error || details?.error || prepareError?.message || "Unable to prepare Afucloud upload");
+    }
     if (!prepared?.uploadUrl || !prepared?.key) throw new Error("Invalid Afucloud upload response");
     const response = await fetch(prepared.uploadUrl, { method: "PUT", headers: { "Content-Type": contentType }, body: file });
     if (!response.ok) throw new Error("Afucloud could not receive this file. Please try again.");

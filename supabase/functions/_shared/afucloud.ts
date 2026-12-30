@@ -7,12 +7,18 @@ export function usesImageApi(contentType: string): boolean {
 export function safePath(path: string): boolean {
   return path.length > 0 && path.length <= 1024 && !path.startsWith("/") && !path.split("/").some((part) => part === ".." || part === "." || !part) && !/[\x00-\x1f\\]/.test(path);
 }
+export class AfucloudUploadLimitError extends Error {}
 async function api(path: string, token: string, body: unknown): Promise<Record<string, any>> {
   const response = await fetch(`${AFUCLOUD_API}${path}`, {
     method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(`Afucloud request failed (${response.status})`);
+  if (!response.ok) {
+    if (response.status === 413 && typeof data.limitBytes === "number") {
+      throw new AfucloudUploadLimitError(`Your Afucloud plan allows files up to ${Math.round(data.limitBytes / 1024 ** 2)} MB. Choose a smaller file or upgrade your Afucloud plan.`);
+    }
+    throw new Error(`Afucloud request failed (${response.status})`);
+  }
   return data;
 }
 function config(contentType: string) {
