@@ -96,7 +96,7 @@ export function Footer() {
           </div>
           <div className="mt-4 flex items-center justify-center gap-2">
             <span>Developed by</span>
-            <a href="https://afuchat.com" target="_blank" rel="noopener noreferrer" aria-label="AfuChat - afuchat.com" className="inline-block hover:opacity-90 transition-opacity">
+            <a href="https://afuchat.com" target="_blank" rel="noopener noreferrer" aria-label="ATL Uganda - afuchat.com" className="inline-flex items-center gap-2 hover:opacity-90 transition-opacity">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="afuchat-title" className="h-6 w-6">
               <title id="afuchat-title">AfuChat Technologies Limited — Logo Symbol</title>
               <desc>Single-color vector trace of the original AfuChat logo.</desc>
@@ -111,6 +111,7 @@ export function Footer() {
               <path d="M 243.71 48.13 L 231.42 53.25 L 221.18 62.46 L 217.09 69.63 L 215.04 75.78 L 215.04 79.87 L 214.02 80.9 L 215.04 95.23 L 220.16 106.5 L 223.23 110.59 L 231.42 117.76 L 242.69 122.88 L 248.83 122.88 L 249.86 123.9 L 252.93 122.88 L 259.07 122.88 L 271.36 117.76 L 281.6 108.54 L 286.72 99.33 L 287.74 93.18 L 288.77 92.16 L 288.77 78.85 L 283.65 65.54 L 274.43 55.3 L 268.29 51.2 L 259.07 48.13 Z"/>
               </g>
               </svg>
+              <span className="font-serif text-sm font-semibold tracking-wide">ATL Uganda</span>
             </a>
           </div>
         </div>
